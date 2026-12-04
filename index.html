@@ -9,12 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-<!-- ⚡ theme before paint (flash avoid) -->
 <script>
 (function(){
   try{
     var t = localStorage.getItem("theme");
-    if(!t) t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    if(!t) t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", t);
   }catch(e){ document.documentElement.setAttribute("data-theme","dark"); }
 })();
@@ -27,38 +26,24 @@
   --accent:#7c5cff; --accent2:#22d3ee; --tg:#29a9eb; --bmc:#ffdd00;
   --nav-bg:rgba(8,8,13,.65);
   --g1:rgba(124,92,255,.28); --g2:rgba(34,211,238,.16); --g3:rgba(41,169,235,.12);
-  --shadow-card:none;
   --shadow-hover:0 16px 40px rgba(0,0,0,.5);
-  --avatar-glow:.55;
-  --ghost-bg:rgba(255,255,255,.045);
-  --ghost-hover:rgba(255,255,255,.09);
   --avatar-border:rgba(255,255,255,.14);
   --avatar-shadow:0 20px 60px rgba(0,0,0,.6);
-  --toggle-bg:rgba(255,255,255,.06);
-  --toggle-hover:rgba(255,255,255,.12);
-  /* contribution heatmap (GitHub dark palette) */
-  --c0:rgba(255,255,255,.06);
-  --c1:#0e4429; --c2:#006d32; --c3:#26a641; --c4:#39d353;
+  --ghost-bg:rgba(255,255,255,.045); --ghost-hover:rgba(255,255,255,.09);
+  --toggle-bg:rgba(255,255,255,.06); --toggle-hover:rgba(255,255,255,.12);
+  --c0:rgba(255,255,255,.06); --c1:#0e4429; --c2:#006d32; --c3:#26a641; --c4:#39d353;
 }
-
 [data-theme="light"]{
   --bg:#f5f5fb; --card:rgba(255,255,255,.82); --border:rgba(15,15,35,.10);
-  --text:#14141f; --muted:#5c5c74;
-  --accent:#6a45f5; --accent2:#0aa5c4;
+  --text:#14141f; --muted:#5c5c74; --accent:#6a45f5; --accent2:#0aa5c4;
   --nav-bg:rgba(245,245,251,.78);
   --g1:rgba(124,92,255,.16); --g2:rgba(34,211,238,.14); --g3:rgba(41,169,235,.10);
-  --shadow-card:0 2px 12px rgba(15,15,35,.05);
   --shadow-hover:0 16px 40px rgba(15,15,35,.13);
-  --avatar-glow:.35;
-  --ghost-bg:rgba(15,15,35,.045);
-  --ghost-hover:rgba(15,15,35,.09);
   --avatar-border:rgba(15,15,35,.12);
   --avatar-shadow:0 18px 44px rgba(15,15,35,.22);
-  --toggle-bg:rgba(15,15,35,.05);
-  --toggle-hover:rgba(15,15,35,.11);
-  /* contribution heatmap (GitHub light palette) */
-  --c0:#ebedf0;
-  --c1:#9be9a8; --c2:#40c463; --c3:#30a14e; --c4:#216e39;
+  --ghost-bg:rgba(15,15,35,.045); --ghost-hover:rgba(15,15,35,.09);
+  --toggle-bg:rgba(15,15,35,.05); --toggle-hover:rgba(15,15,35,.11);
+  --c0:#ebedf0; --c1:#9be9a8; --c2:#40c463; --c3:#30a14e; --c4:#216e39;
 }
 
 *{margin:0;padding:0;box-sizing:border-box}
@@ -68,251 +53,260 @@ body{
   background:var(--bg); color:var(--text); line-height:1.65; overflow-x:hidden;
   transition:background-color .35s ease, color .35s ease;
 }
+/* animated aurora background */
 body::before{
-  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  transition:background .4s ease;
+  content:""; position:fixed; inset:-20%; z-index:-2; pointer-events:none;
   background:
-    radial-gradient(600px 400px at 12% -5%, var(--g1), transparent 70%),
-    radial-gradient(700px 450px at 90% 8%, var(--g2), transparent 70%),
+    radial-gradient(600px 400px at 12% 10%, var(--g1), transparent 70%),
+    radial-gradient(700px 450px at 90% 20%, var(--g2), transparent 70%),
     radial-gradient(600px 400px at 50% 110%, var(--g3), transparent 70%);
+  animation:aurora 18s ease-in-out infinite alternate;
+}
+@keyframes aurora{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(4%,-3%) scale(1.06)}
+  100%{transform:translate(-3%,4%) scale(1)}
+}
+#particles{position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.55}
+#cursorGlow{
+  position:fixed; width:420px; height:420px; border-radius:50%; pointer-events:none; z-index:-1;
+  background:radial-gradient(circle, var(--g1), transparent 60%);
+  transform:translate(-50%,-50%); transition:opacity .4s; opacity:0;
 }
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 
-/* ---------- NAV ---------- */
+/* progress bar */
+#progress{
+  position:fixed; top:0; left:0; height:3px; width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--tg));
+  z-index:100; box-shadow:0 0 12px var(--accent2);
+}
+
+/* NAV */
 nav{
   position:sticky; top:0; z-index:50;
   backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-  background:var(--nav-bg);
-  border-bottom:1px solid var(--border);
-  transition:background .35s ease, border-color .35s ease;
+  background:var(--nav-bg); border-bottom:1px solid var(--border);
+  transition:background .35s ease;
 }
-.nav-in{display:flex; align-items:center; justify-content:space-between; gap:16px; height:64px}
-.brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.3px}
-.brand img{width:30px;height:30px;border-radius:50%;border:1px solid var(--border)}
-.nav-right{display:flex; align-items:center; gap:22px}
-.nav-links{display:flex; gap:26px; font-size:14.5px}
-.nav-links a{color:var(--muted); text-decoration:none; transition:.2s}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.3px}
+.brand img{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);transition:transform .5s}
+.brand:hover img{transform:rotate(360deg)}
+.nav-right{display:flex;align-items:center;gap:22px}
+.nav-links{display:flex;gap:26px;font-size:14.5px}
+.nav-links a{color:var(--muted);text-decoration:none;position:relative;transition:color .2s}
+.nav-links a::after{
+  content:""; position:absolute; left:0; bottom:-4px; height:2px; width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s;
+}
 .nav-links a:hover{color:var(--text)}
+.nav-links a:hover::after{width:100%}
 @media(max-width:820px){.nav-links{display:none}}
 
-/* ---------- THEME TOGGLE ---------- */
 .theme-toggle{
-  display:grid; place-items:center;
-  width:38px; height:38px; border-radius:11px; flex:none;
-  background:var(--toggle-bg); border:1px solid var(--border);
-  color:var(--text); cursor:pointer;
-  transition:background .22s ease, transform .22s ease, border-color .35s ease;
+  display:grid;place-items:center;width:38px;height:38px;border-radius:11px;flex:none;
+  background:var(--toggle-bg);border:1px solid var(--border);color:var(--text);cursor:pointer;
+  transition:background .22s, transform .3s;
 }
-.theme-toggle:hover{background:var(--toggle-hover); transform:translateY(-1px)}
-.theme-toggle:active{transform:scale(.94)}
+.theme-toggle:hover{background:var(--toggle-hover);transform:rotate(20deg)}
+.theme-toggle:active{transform:scale(.9)}
 .theme-toggle svg{width:18px;height:18px;fill:currentColor;display:block}
-.theme-toggle .sun{display:block}
 .theme-toggle .moon{display:none}
 [data-theme="light"] .theme-toggle .sun{display:none}
 [data-theme="light"] .theme-toggle .moon{display:block}
 
-/* ---------- HERO ---------- */
-.hero{padding:88px 0 64px; display:grid; grid-template-columns:1fr auto; gap:48px; align-items:center}
-@media(max-width:820px){.hero{grid-template-columns:1fr; text-align:center; padding:56px 0 44px}}
+/* HERO */
+.hero{padding:88px 0 64px;display:grid;grid-template-columns:1fr auto;gap:48px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:1fr;text-align:center;padding:56px 0 44px}}
 .pill{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:12.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;
-  color:#8f79ff; background:rgba(124,92,255,.12);
-  border:1px solid rgba(124,92,255,.35); padding:6px 13px; border-radius:99px;
+  display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+  letter-spacing:.4px;text-transform:uppercase;color:#8f79ff;background:rgba(124,92,255,.12);
+  border:1px solid rgba(124,92,255,.35);padding:6px 13px;border-radius:99px;
+  animation:floatY 4s ease-in-out infinite;
 }
-[data-theme="light"] .pill{color:#5a3ad6; background:rgba(124,92,255,.10)}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80}
-h1{font-size:clamp(2.1rem,5.5vw,3.5rem); font-weight:800; letter-spacing:-1.5px; line-height:1.1; margin:18px 0 10px}
-.grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.tag{color:var(--muted); font-size:17px; max-width:520px}
+[data-theme="light"] .pill{color:#5a3ad6}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}100%{box-shadow:0 0 0 10px rgba(74,222,128,0)}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+h1{font-size:clamp(2.1rem,5.5vw,3.5rem);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin:18px 0 10px}
+.grad{
+  background:linear-gradient(100deg,var(--accent),var(--accent2),var(--accent));
+  background-size:200% auto; -webkit-background-clip:text;background-clip:text;
+  color:transparent; animation:gradMove 5s linear infinite;
+}
+@keyframes gradMove{to{background-position:200% center}}
+.typed{font-size:1.3rem;font-weight:700;min-height:1.8em;margin-bottom:8px}
+.typed span{color:var(--accent2)}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--accent2);vertical-align:middle;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tag{color:var(--muted);font-size:17px;max-width:520px}
 @media(max-width:820px){.tag{margin:0 auto}}
 
-.cta{display:flex; flex-wrap:wrap; gap:12px; margin-top:28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 @media(max-width:820px){.cta{justify-content:center}}
 .btn{
-  display:inline-flex; align-items:center; gap:9px;
-  padding:12px 22px; border-radius:12px; font-weight:600; font-size:14.5px;
-  text-decoration:none; border:1px solid transparent; cursor:pointer;
-  transition:transform .18s ease, box-shadow .18s ease, background .18s;
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;gap:9px;padding:12px 22px;border-radius:12px;
+  font-weight:600;font-size:14.5px;text-decoration:none;border:1px solid transparent;cursor:pointer;
+  transition:transform .2s ease, box-shadow .2s ease, background .2s;
 }
-.btn:hover{transform:translateY(-2px)}
+.btn::after{ /* shine sweep */
+  content:""; position:absolute; top:0; left:-75%; width:50%; height:100%;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:skewX(-20deg); transition:left .6s;
+}
+.btn:hover::after{left:125%}
+.btn:hover{transform:translateY(-3px) scale(1.02)}
 .btn svg{width:18px;height:18px;fill:currentColor;flex:none}
-.btn-ghost{background:var(--ghost-bg); border-color:var(--border); color:var(--text)}
+.btn-ghost{background:var(--ghost-bg);border-color:var(--border);color:var(--text)}
 .btn-ghost:hover{background:var(--ghost-hover)}
-.btn-tg{background:var(--tg); color:#04222f; box-shadow:0 8px 26px rgba(41,169,235,.35)}
-.btn-bmc{background:var(--bmc); color:#241a00; box-shadow:0 8px 26px rgba(255,221,0,.28)}
+.btn-tg{background:var(--tg);color:#04222f;box-shadow:0 8px 26px rgba(41,169,235,.35)}
+.btn-bmc{background:var(--bmc);color:#241a00;box-shadow:0 8px 26px rgba(255,221,0,.28)}
+.btn-tg:hover{box-shadow:0 12px 34px rgba(41,169,235,.55)}
+.btn-bmc:hover{box-shadow:0 12px 34px rgba(255,221,0,.5)}
 
-/* avatar */
-.avatar-box{position:relative; display:grid; place-items:center}
-.avatar-box::after{
-  content:""; position:absolute; inset:-14px; border-radius:50%;
+/* AVATAR */
+.avatar-box{position:relative;display:grid;place-items:center}
+.avatar-box::before,.avatar-box::after{
+  content:"";position:absolute;inset:-14px;border-radius:50%;z-index:-1;
   background:conic-gradient(from 0deg,var(--accent),var(--accent2),var(--tg),var(--accent));
-  filter:blur(26px); opacity:var(--avatar-glow); z-index:-1;
-  animation:spin 14s linear infinite; transition:opacity .35s ease;
+}
+.avatar-box::before{filter:blur(26px);opacity:.55;animation:spin 14s linear infinite}
+.avatar-box::after{ /* pulsing ring */
+  inset:-22px; background:none; border:2px dashed var(--accent2); opacity:.5;
+  animation:spin 22s linear infinite reverse;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 .avatar{
-  width:190px;height:190px;border-radius:50%;object-fit:cover;
-  border:3px solid var(--avatar-border);
-  box-shadow:var(--avatar-shadow);
-  transition:box-shadow .35s ease, border-color .35s ease;
+  width:190px;height:190px;border-radius:50%;object-fit:cover;border:3px solid var(--avatar-border);
+  box-shadow:var(--avatar-shadow);transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  animation:bob 5s ease-in-out infinite;
 }
+.avatar:hover{transform:scale(1.06) rotate(-3deg)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @media(max-width:820px){.avatar{width:150px;height:150px}}
 
-/* ---------- STATS ---------- */
-.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:80px}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:80px}
 .stat{
-  background:var(--card); border:1px solid var(--border); border-radius:16px;
-  padding:20px; text-align:center; box-shadow:var(--shadow-card);
-  transition:background .35s ease, border-color .35s ease, box-shadow .35s ease;
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;
+  transition:transform .3s, border-color .3s, box-shadow .3s;
 }
-.stat b{display:block; font-size:1.7rem; font-weight:800; letter-spacing:-1px}
-.stat span{font-size:12.5px; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+.stat:hover{transform:translateY(-5px);border-color:rgba(124,92,255,.5);box-shadow:var(--shadow-hover)}
+.stat b{display:block;font-size:1.7rem;font-weight:800;letter-spacing:-1px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 
-/* ---------- SECTION ---------- */
+/* SECTIONS */
 section{padding:0 0 84px}
 .sec-head{margin-bottom:32px}
-.sec-head h2{font-size:1.85rem; font-weight:800; letter-spacing:-.8px}
-.sec-head p{color:var(--muted); font-size:15px; margin-top:4px}
+.sec-head h2{font-size:1.85rem;font-weight:800;letter-spacing:-.8px}
+.sec-head h2::after{
+  content:"";display:block;width:0;height:3px;border-radius:3px; margin-top:6px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .8s .2s;
+}
+.sec-head.in h2::after{width:60px}
+.sec-head p{color:var(--muted);font-size:15px;margin-top:4px}
 
-/* ---------- PROJECTS ---------- */
-.projects{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:16px}
+/* PROJECTS */
+.projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
 .repo{
-  background:var(--card); border:1px solid var(--border); border-radius:16px;
-  padding:22px; text-decoration:none; color:var(--text); display:flex; flex-direction:column;
-  transition:.22s ease; position:relative; overflow:hidden; box-shadow:var(--shadow-card);
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;
+  text-decoration:none;color:var(--text);display:flex;flex-direction:column;position:relative;overflow:hidden;
+  transform-style:preserve-3d;will-change:transform;
+  transition:transform .15s ease-out, border-color .3s, box-shadow .3s;
 }
-.repo::before{
-  content:""; position:absolute; inset:0; opacity:0; transition:.25s;
-  background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(34,211,238,.08));
+.repo::before{ /* spotlight follows cursor */
+  content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(124,92,255,.22), transparent 70%);
 }
-.repo:hover{transform:translateY(-4px); border-color:rgba(124,92,255,.5); box-shadow:var(--shadow-hover)}
 .repo:hover::before{opacity:1}
+.repo:hover{border-color:rgba(124,92,255,.5);box-shadow:var(--shadow-hover)}
 .repo > *{position:relative}
-.repo h3{font-size:16px; font-weight:700; margin-bottom:8px; letter-spacing:-.3px}
-.repo p{font-size:13.5px; color:var(--muted); flex:1; margin-bottom:16px;
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-.repo-meta{display:flex; gap:16px; font-size:12.5px; color:var(--muted); align-items:center}
-.lang{display:flex; align-items:center; gap:6px}
+.repo h3{font-size:16px;font-weight:700;margin-bottom:8px;letter-spacing:-.3px}
+.repo p{font-size:13.5px;color:var(--muted);flex:1;margin-bottom:16px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.repo-meta{display:flex;gap:16px;font-size:12.5px;color:var(--muted);align-items:center}
+.lang{display:flex;align-items:center;gap:6px}
 .lang i{width:9px;height:9px;border-radius:50%;background:var(--accent2);display:block}
 .skeleton{
-  height:150px; border-radius:16px; border:1px solid var(--border);
-  background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));
-  background-size:200% 100%; animation:shimmer 1.4s infinite;
-}
-[data-theme="light"] .skeleton{
-  background:linear-gradient(90deg,rgba(15,15,35,.04),rgba(15,15,35,.10),rgba(15,15,35,.04));
-  background-size:200% 100%;
+  height:150px;border-radius:16px;border:1px solid var(--border);
+  background:linear-gradient(90deg,rgba(127,127,160,.06),rgba(127,127,160,.16),rgba(127,127,160,.06));
+  background-size:200% 100%;animation:shimmer 1.4s infinite;
 }
 @keyframes shimmer{to{background-position:-200% 0}}
 
-/* ================= CONTRIBUTION GRAPH ================= */
-.contrib-card{
-  background:var(--card); border:1px solid var(--border); border-radius:20px;
-  padding:26px 24px 20px; box-shadow:var(--shadow-card);
-  transition:background .35s ease, border-color .35s ease, box-shadow .35s ease;
-  overflow:hidden;
-}
-.contrib-head{
-  display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:22px;
-}
-.contrib-total{font-size:1.4rem; font-weight:800; letter-spacing:-.6px}
-.contrib-sub{font-size:13.5px; color:var(--muted)}
-
-.contrib{display:flex; align-items:flex-start}
-
-.contrib-days{
-  display:grid; grid-template-rows:repeat(7,12px); gap:3px;
-  padding-top:22px; margin-right:8px; flex:none;
-  font-size:10.5px; line-height:12px; color:var(--muted); text-align:right;
-}
-
-.contrib-scroll{
-  flex:1 1 auto; overflow-x:auto; overflow-y:hidden;
-  padding-bottom:8px; scrollbar-width:thin;
-}
-.contrib-scroll::-webkit-scrollbar{height:6px}
-.contrib-scroll::-webkit-scrollbar-thumb{background:var(--border); border-radius:99px}
-.contrib-scroll::-webkit-scrollbar-track{background:transparent}
-
-.contrib-months{
-  display:grid; gap:3px; height:16px; margin-bottom:6px;
-  font-size:11px; line-height:16px; color:var(--muted); white-space:nowrap;
-}
-
-.contrib-grid{
-  display:grid;
-  grid-auto-flow:column;
-  grid-template-rows:repeat(7,12px);
-  grid-auto-columns:12px;
-  gap:3px;
-}
-
-.contrib-cell{
-  display:block; width:12px; height:12px; border-radius:2.5px;
-  background:var(--c0);
-  transition:background .3s ease, transform .12s ease;
-}
+/* CONTRIBUTIONS */
+.contrib-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px 24px 20px;overflow:hidden}
+.contrib-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.contrib-total{font-size:1.4rem;font-weight:800;letter-spacing:-.6px}
+.contrib-sub{font-size:13.5px;color:var(--muted)}
+.contrib{display:flex;align-items:flex-start}
+.contrib-days{display:grid;grid-template-rows:repeat(7,12px);gap:3px;padding-top:22px;margin-right:8px;flex:none;
+  font-size:10.5px;line-height:12px;color:var(--muted);text-align:right}
+.contrib-scroll{flex:1 1 auto;overflow-x:auto;overflow-y:hidden;padding-bottom:8px;scrollbar-width:thin}
+.contrib-months{display:grid;gap:3px;height:16px;margin-bottom:6px;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap}
+.contrib-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px}
+.contrib-cell{display:block;width:12px;height:12px;border-radius:2.5px;background:var(--c0);
+  transition:transform .15s ease, background .3s;
+  opacity:0;animation:cellIn .4s forwards;animation-delay:var(--d,0ms)}
+@keyframes cellIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 .contrib-cell.empty{background:transparent}
-.contrib-cell.lvl-1{background:var(--c1)}
-.contrib-cell.lvl-2{background:var(--c2)}
-.contrib-cell.lvl-3{background:var(--c3)}
-.contrib-cell.lvl-4{background:var(--c4)}
-.contrib-grid .contrib-cell{position:relative}
-.contrib-grid .contrib-cell:not(.empty):hover{
-  transform:scale(1.4); z-index:2;
-  outline:1.5px solid var(--text); outline-offset:0;
-}
-
-.contrib-foot{
-  display:flex; align-items:center; justify-content:space-between;
-  gap:16px; flex-wrap:wrap; margin-top:16px; padding-top:14px;
-  border-top:1px solid var(--border);
-  font-size:12.5px; color:var(--muted);
-}
-.contrib-legend{display:inline-flex; align-items:center; gap:5px}
-.contrib-legend i{width:12px; height:12px; border-radius:2.5px}
-.contrib-legend .sep{margin:0 3px}
-.contrib-foot a{color:var(--muted); text-decoration:none; transition:.2s}
+.contrib-cell.lvl-1{background:var(--c1)} .contrib-cell.lvl-2{background:var(--c2)}
+.contrib-cell.lvl-3{background:var(--c3)} .contrib-cell.lvl-4{background:var(--c4)}
+.contrib-cell:not(.empty):hover{transform:scale(1.5);z-index:2;position:relative}
+.contrib-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)}
+.contrib-legend{display:inline-flex;align-items:center;gap:5px}
+.contrib-legend i{width:12px;height:12px;border-radius:2.5px}
+.contrib-foot a{color:var(--muted);text-decoration:none;transition:.2s}
 .contrib-foot a:hover{color:var(--text)}
+.contrib-fallback{display:block;padding:28px 0;text-align:center;color:var(--accent2);text-decoration:none;font-size:14px}
 
-.contrib-fallback{
-  display:block; padding:28px 0; text-align:center;
-  color:var(--accent2); text-decoration:none; font-size:14px;
-}
-.contrib-fallback:hover{text-decoration:underline}
-.contrib-loading{padding:34px 0; text-align:center; color:var(--muted); font-size:14px}
-
-/* ---------- SUPPORT ---------- */
+/* SUPPORT */
 .support{
-  border:1px solid var(--border); border-radius:22px; padding:44px 32px; text-align:center;
-  background:radial-gradient(500px 220px at 50% 0%, rgba(255,221,0,.10), transparent 70%), var(--card);
-  box-shadow:var(--shadow-card);
-  transition:background .35s ease, border-color .35s ease, box-shadow .35s ease;
+  border:1px solid var(--border);border-radius:22px;padding:44px 32px;text-align:center;
+  background:radial-gradient(500px 220px at 50% 0%, rgba(255,221,0,.12), transparent 70%), var(--card);
+  position:relative;overflow:hidden;
 }
-.support h2{font-size:1.75rem; font-weight:800; letter-spacing:-.6px; margin-bottom:10px}
-.support p{color:var(--muted); max-width:520px; margin:0 auto 26px; font-size:15px}
+.support::after{ /* rotating border glow */
+  content:"";position:absolute;inset:-50%;z-index:-1;
+  background:conic-gradient(transparent,rgba(255,221,0,.25),transparent 30%);
+  animation:spin 8s linear infinite;
+}
+.support h2{font-size:1.75rem;font-weight:800;letter-spacing:-.6px;margin-bottom:10px}
+.support p{color:var(--muted);max-width:520px;margin:0 auto 26px;font-size:15px}
 .support .cta{justify-content:center}
 
-/* ---------- FOOTER ---------- */
-footer{border-top:1px solid var(--border); padding:34px 0; text-align:center; color:var(--muted); font-size:13.5px}
-footer a{color:var(--muted); text-decoration:none; transition:.2s}
+footer{border-top:1px solid var(--border);padding:34px 0;text-align:center;color:var(--muted);font-size:13.5px}
+footer a{color:var(--muted);text-decoration:none;transition:.2s}
 footer a:hover{color:var(--text)}
 
-/* reveal */
-.reveal{opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease}
-.reveal.in{opacity:1; transform:none}
+/* REVEAL (staggered via --d) */
+.reveal{opacity:0;transform:translateY(40px) scale(.98);
+  transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms), transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
 
+<div id="progress"></div>
+<canvas id="particles"></canvas>
+<div id="cursorGlow"></div>
+
 <nav>
   <div class="wrap nav-in">
-    <div class="brand">
+    <a class="brand" href="#about" style="text-decoration:none;color:inherit">
       <img id="navAvatar" src="https://github.com/dhanush281.png" alt="">
       <span>Dhanush</span>
-    </div>
-
+    </a>
     <div class="nav-right">
       <div class="nav-links">
         <a href="#about">About</a>
@@ -321,60 +315,52 @@ footer a:hover{color:var(--text)}
         <a href="#support">Support</a>
         <a href="https://github.com/dhanush281" target="_blank" rel="noopener">GitHub</a>
       </div>
-
-      <!-- 🌗 THEME TOGGLE -->
-      <button id="themeToggle" class="theme-toggle" type="button"
-              aria-label="Toggle light and dark theme" title="Toggle theme">
-        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-13a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0V5a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 1-1zM4 12a1 1 0 0 1 1-1h1a1 1 0 0 1 0 2H5a1 1 0 0 1-1-1zm14 0a1 1 0 0 1 1-1h1a1 1 0 0 1 0 2h-1a1 1 0 0 1-1-1zM6.3 6.3a1 1 0 0 1 1.4 0l.7.7a1 1 0 0 1-1.4 1.4l-.7-.7a1 1 0 0 1 0-1.4zm9.3 9.3a1 1 0 0 1 1.4 0l.7.7a1 1 0 0 1-1.4 1.4l-.7-.7a1 1 0 0 1 0-1.4zm2.1-9.3a1 1 0 0 1 0 1.4l-.7.7a1 1 0 0 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0zM8.4 15.6a1 1 0 0 1 0 1.4l-.7.7a1 1 0 0 1-1.4-1.4l.7-.7a1 1 0 0 1 1.4 0z"/>
-        </svg>
-        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21.6 13.7A9.5 9.5 0 1 1 10.3 2.4a1 1 0 0 1 1.2 1.3 7.5 7.5 0 0 0 9 9 1 1 0 0 1 1.1 1z"/>
-        </svg>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-13a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0V5a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 1-1zM4 12a1 1 0 0 1 1-1h1a1 1 0 0 1 0 2H5a1 1 0 0 1-1-1zm14 0a1 1 0 0 1 1-1h1a1 1 0 0 1 0 2h-1a1 1 0 0 1-1-1z"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 13.7A9.5 9.5 0 1 1 10.3 2.4a1 1 0 0 1 1.2 1.3 7.5 7.5 0 0 0 9 9 1 1 0 0 1 1.1 1z"/></svg>
       </button>
     </div>
   </div>
 </nav>
 
-<!-- ================= HERO ================= -->
+<!-- HERO -->
 <header class="wrap hero" id="about">
   <div>
     <span class="pill"><span class="dot"></span> Available for work</span>
     <h1>Hi, I'm <span class="grad" id="heroName">Dhanush</span></h1>
-    <p class="tag" id="heroBio">
-      Developer &amp; builder — I turn ideas into clean, fast software.
-      Check out my projects, ping me on Telegram, or buy me a coffee ☕
-    </p>
+    <div class="typed"><span id="typed"></span><i class="caret"></i></div>
+    <p class="tag" id="heroBio">Developer &amp; builder — I turn ideas into clean, fast software.
+      Check out my projects, ping me on Telegram, or buy me a coffee ☕</p>
     <div class="cta">
       <a class="btn btn-ghost" href="https://github.com/dhanush281" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M12 .5C5.7.5.5 5.7.5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.7 4.7 18.7 5 18.7 5c.6 1.6.2 2.8.1 3.1a4.4 4.4 0 0 1 1.2 3.1c0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>
         GitHub
       </a>
-      <a class="btn btn-tg" id="tgBtn" href="https://t.me/dhanush281" target="_blank" rel="noopener">
+      <a class="btn btn-tg" id="tgBtn" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.3-.5.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.3 12.7 2.8 11.3c-1-.3-1-1 .2-1.5l17.6-6.8c.8-.3 1.5.2 1.3 1.3z"/></svg>
         Telegram
       </a>
-      <a class="btn btn-bmc" id="bmcBtn" href="https://www.buymeacoffee.com/dhanush281" target="_blank" rel="noopener">
+      <a class="btn btn-bmc" id="bmcBtn" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M20 3H4a1 1 0 0 0-1 1v10a6 6 0 0 0 6 6h6a6 6 0 0 0 6-6v-1h1a3 3 0 0 0 0-6h-1V4a1 1 0 0 0-1-1zm0 8a1 1 0 0 1-1 1h-1V8h1a1 1 0 0 1 1 1zM8 21h8v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z"/></svg>
         Buy me a coffee
       </a>
     </div>
   </div>
   <div class="avatar-box">
-    <img class="avatar" id="heroAvatar" src="https://github.com/dhanush281.png" alt="Dhanush">
+    <img class="avatar" id="heroAvatar" alt="Dhanush">
   </div>
 </header>
 
-<!-- ================= STATS ================= -->
+<!-- STATS -->
 <div class="wrap">
   <div class="stats">
-    <div class="stat"><b id="statRepos">—</b><span>Repos</span></div>
-    <div class="stat"><b id="statFollowers">—</b><span>Followers</span></div>
-    <div class="stat"><b id="statStars">—</b><span>Stars</span></div>
+    <div class="stat reveal" style="--d:0ms"><b class="count" data-id="statRepos">0</b><span>Repos</span></div>
+    <div class="stat reveal" style="--d:120ms"><b class="count" data-id="statFollowers">0</b><span>Followers</span></div>
+    <div class="stat reveal" style="--d:240ms"><b class="count" data-id="statStars">0</b><span>Stars</span></div>
   </div>
 </div>
 
-<!-- ================= PROJECTS ================= -->
+<!-- PROJECTS -->
 <section class="wrap" id="projects">
   <div class="sec-head reveal">
     <h2>Projects</h2>
@@ -385,58 +371,44 @@ footer a:hover{color:var(--text)}
   </div>
 </section>
 
-<!-- ================= ACTIVITY ================= -->
+<!-- ACTIVITY -->
 <section class="wrap" id="activity">
   <div class="sec-head reveal">
     <h2>Activity</h2>
     <p>Every commit, every streak — my GitHub contribution heatmap.</p>
   </div>
-
   <div class="contrib-card reveal">
     <div class="contrib-head">
-      <span class="contrib-total" id="contribTotal">—</span>
+      <span class="contrib-total count" id="contribTotal">0</span>
       <span class="contrib-sub">contributions in the last year</span>
     </div>
-
     <div class="contrib" id="contribMain">
-      <div class="contrib-days">
-        <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
-      </div>
+      <div class="contrib-days"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
       <div class="contrib-scroll" id="contribScroll">
         <div class="contrib-months" id="contribMonths"></div>
         <div class="contrib-grid" id="contribGrid"></div>
       </div>
     </div>
-
     <div class="contrib-foot" id="contribFoot">
-      <span class="contrib-legend">
-        Less
-        <i class="contrib-cell lvl-0"></i>
-        <i class="contrib-cell lvl-1"></i>
-        <i class="contrib-cell lvl-2"></i>
-        <i class="contrib-cell lvl-3"></i>
-        <i class="contrib-cell lvl-4"></i>
-        More
-      </span>
+      <span class="contrib-legend">Less
+        <i class="contrib-cell lvl-0"></i><i class="contrib-cell lvl-1"></i><i class="contrib-cell lvl-2"></i><i class="contrib-cell lvl-3"></i><i class="contrib-cell lvl-4"></i>
+        More</span>
       <a href="https://github.com/dhanush281" target="_blank" rel="noopener">View on GitHub →</a>
     </div>
   </div>
 </section>
 
-<!-- ================= SUPPORT ================= -->
+<!-- SUPPORT -->
 <section class="wrap" id="support">
   <div class="support reveal">
     <h2>Support my work ☕</h2>
-    <p>
-      If something I built saved you time, you can buy me a coffee —
-      or just say hi on Telegram. Both make my day!
-    </p>
+    <p>If something I built saved you time, buy me a coffee — or just say hi on Telegram. Both make my day!</p>
     <div class="cta">
-      <a class="btn btn-bmc" id="bmcBtn2" href="https://www.buymeacoffee.com/dhanush281" target="_blank" rel="noopener">
+      <a class="btn btn-bmc" id="bmcBtn2" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M20 3H4a1 1 0 0 0-1 1v10a6 6 0 0 0 6 6h6a6 6 0 0 0 6-6v-1h1a3 3 0 0 0 0-6h-1V4a1 1 0 0 0-1-1zm0 8a1 1 0 0 1-1 1h-1V8h1a1 1 0 0 1 1 1zM8 21h8v1a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z"/></svg>
         Buy me a coffee
       </a>
-      <a class="btn btn-tg" id="tgBtn2" href="https://t.me/dhanush281" target="_blank" rel="noopener">
+      <a class="btn btn-tg" id="tgBtn2" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M21.9 4.3 18.9 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.3-.5.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.3 12.7 2.8 11.3c-1-.3-1-1 .2-1.5l17.6-6.8c.8-.3 1.5.2 1.3 1.3z"/></svg>
         Message on Telegram
       </a>
@@ -454,101 +426,186 @@ footer a:hover{color:var(--text)}
 </footer>
 
 <script>
-/* ============================================================
-   ⚙️  CONFIG — మీ usernames ఇక్కడ మార్చండి (అంతే)
-   ============================================================ */
+/* ============ CONFIG — ikkada mee details marchandi ============ */
 const CONFIG = {
-  github:   "dhanush281",   // GitHub username
-  telegram: "dhanush281",   // Telegram username (@ లేకుండా)
-  bmc:      "dhanush281"    // buymeacoffee.com/<username>
+  github:   "dhanush281",
+  telegram: "dhanush281",          // @ lekunda
+  bmc:      "dhanush281",
+  roles:    ["Full-Stack Developer", "Python Enthusiast", "Open-Source Builder", "Problem Solver"]
 };
 
-/* ---------- apply links ---------- */
+const $ = id => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- links & static bits ---------- */
 const tgUrl  = `https://t.me/${CONFIG.telegram}`;
 const bmcUrl = `https://www.buymeacoffee.com/${CONFIG.bmc}`;
-["tgBtn","tgBtn2"].forEach(id => document.getElementById(id).href = tgUrl);
-["bmcBtn","bmcBtn2"].forEach(id => document.getElementById(id).href = bmcUrl);
+["tgBtn","tgBtn2"].forEach(id => $(id).href = tgUrl);
+["bmcBtn","bmcBtn2"].forEach(id => $(id).href = bmcUrl);
+$("heroAvatar").src = $("navAvatar").src = `https://github.com/${CONFIG.github}.png`;
+$("year").textContent = new Date().getFullYear();
 
-document.getElementById("year").textContent = new Date().getFullYear();
+/* ---------- theme toggle ---------- */
+const root = document.documentElement;
+function setTheme(t, save){
+  root.setAttribute("data-theme", t);
+  if(save) try{ localStorage.setItem("theme", t) }catch(e){}
+}
+$("themeToggle").addEventListener("click", () => {
+  setTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light", true);
+});
 
-/* ============================================================
-   🌗 THEME TOGGLE
-   ============================================================ */
-const root        = document.documentElement;
-const themeToggle = document.getElementById("themeToggle");
+/* ---------- typing effect ---------- */
+function typeLoop(words){
+  const el = $("typed");
+  if(reduceMotion){ el.innerHTML = `<span>${words[0]}</span>`; return; }
+  let w = 0, c = 0, deleting = false;
+  (function tick(){
+    const word = words[w];
+    c += deleting ? -1 : 1;
+    el.innerHTML = `<span>${word.slice(0, c)}</span>`;
+    let delay = deleting ? 45 : 95;
+    if(!deleting && c === word.length){ delay = 1600; deleting = true; }
+    else if(deleting && c === 0){ deleting = false; w = (w + 1) % words.length; delay = 350; }
+    setTimeout(tick, delay);
+  })();
+}
+typeLoop(CONFIG.roles);
 
-function setTheme(theme, save){
-  root.setAttribute("data-theme", theme);
-  themeToggle.setAttribute("aria-pressed", theme === "light");
-  themeToggle.title = theme === "light" ? "Switch to dark theme" : "Switch to light theme";
-  if(save){ try{ localStorage.setItem("theme", theme); }catch(e){} }
+/* ---------- animated counters ---------- */
+function animateCount(el, to){
+  if(reduceMotion){ el.textContent = to.toLocaleString(); return; }
+  const dur = 1400, start = performance.now();
+  (function step(now){
+    const p = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * eased).toLocaleString();
+    if(p < 1) requestAnimationFrame(step);
+  })(start);
 }
 
-setTheme(root.getAttribute("data-theme") || "dark", false);
+/* ---------- particles background ---------- */
+(function particles(){
+  if(reduceMotion) return;
+  const cv = $("particles"), ctx = cv.getContext("2d");
+  let W, H, pts;
+  const resize = () => {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    pts = Array.from({length: Math.min(70, Math.floor(W*H/22000))}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      vx: (Math.random()-.5)*.35, vy: (Math.random()-.5)*.35, r: Math.random()*1.6+.4
+    }));
+  };
+  resize(); addEventListener("resize", resize);
+  const color = () => root.getAttribute("data-theme") === "light" ? "20,20,60" : "170,160,255";
+  (function draw(){
+    ctx.clearRect(0,0,W,H);
+    const c = color();
+    for(const p of pts){
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0||p.x>W) p.vx *= -1;
+      if(p.y<0||p.y>H) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(${c},.8)`; ctx.fill();
+    }
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const a=pts[i], b=pts[j], d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<120){
+        ctx.strokeStyle = `rgba(${c},${(1-d/120)*.25})`;
+        ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      }
+    }
+    requestAnimationFrame(draw);
+  })();
+})();
 
-themeToggle.addEventListener("click", () => {
-  const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-  setTheme(next, true);
-});
+/* ---------- cursor glow + scroll progress ---------- */
+if(!reduceMotion && matchMedia("(pointer:fine)").matches){
+  const glow = $("cursorGlow");
+  addEventListener("mousemove", e => {
+    glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; glow.style.opacity = 1;
+  });
+  document.addEventListener("mouseleave", () => glow.style.opacity = 0);
+}
+addEventListener("scroll", () => {
+  const h = document.documentElement;
+  $("progress").style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + "%";
+}, {passive:true});
 
-window.matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", e => {
-  let saved = null;
-  try{ saved = localStorage.getItem("theme"); }catch(err){}
-  if(!saved) setTheme(e.matches ? "light" : "dark", false);
-});
+/* ---------- scroll reveal ---------- */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if(en.isIntersecting){
+      en.target.classList.add("in");
+      if(en.target.classList.contains("stat")) counters(en.target);
+      io.unobserve(en.target);
+    }
+  });
+}, {threshold: .15});
+function observeReveals(){ document.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el)); }
 
-/* ---------- GitHub avatar ---------- */
-const ghAvatar = `https://github.com/${CONFIG.github}.png`;
-document.getElementById("heroAvatar").src = ghAvatar;
-document.getElementById("navAvatar").src  = ghAvatar;
+/* counters run once when their card appears */
+const countedIds = new Set();
+function counters(card){
+  const b = card.querySelector(".count");
+  if(b && !countedIds.has(b.dataset.id)) { countedIds.add(b.dataset.id); animateCount(b, +b.dataset.val || 0); }
+}
 
-/* ---------- language colors ---------- */
-const langColors = {
-  JavaScript:"#f1e05a", TypeScript:"#3178c6", Python:"#3572A5", HTML:"#e34c26",
-  CSS:"#563d7c", Java:"#b07219", "C++":"#f34b7d", C:"#555555", Shell:"#89e051",
-  Go:"#00ADD8", Rust:"#dea584", PHP:"#4F5D95", Ruby:"#701516", Vue:"#41b883",
-  Dart:"#00B4AB", Kotlin:"#A97BFF", Swift:"#F05138", Jupyter:"#DA5B0B"
-};
+/* ---------- 3D tilt + spotlight on repo cards ---------- */
+function bindTilt(){
+  if(reduceMotion) return;
+  document.querySelectorAll(".repo").forEach(card => {
+    card.addEventListener("mousemove", e => {
+      const r = card.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      card.style.setProperty("--mx", x + "px");
+      card.style.setProperty("--my", y + "px");
+      const rx = ((y / r.height) - .5) * -8, ry = ((x / r.width) - .5) * 8;
+      card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    });
+    card.addEventListener("mouseleave", () => card.style.transform = "");
+  });
+}
 
-/* ---------- profile ---------- */
+/* ---------- GitHub profile ---------- */
 async function loadProfile(){
   try{
     const res = await fetch(`https://api.github.com/users/${CONFIG.github}`);
     if(!res.ok) throw 0;
-    const user = await res.json();
-
-    if(user.name) document.getElementById("heroName").textContent = user.name.split(" ")[0];
-    if(user.bio)  document.getElementById("heroBio").textContent  = user.bio;
-    document.getElementById("statRepos").textContent     = user.public_repos ?? 0;
-    document.getElementById("statFollowers").textContent = user.followers ?? 0;
-  }catch(e){
-    console.warn("GitHub profile load failed", e);
-  }
+    const u = await res.json();
+    if(u.name) $("heroName").textContent = u.name.split(" ")[0];
+    if(u.bio)  $("heroBio").textContent = u.bio;
+    document.querySelector('[data-id="statRepos"]').dataset.val     = u.public_repos ?? 0;
+    document.querySelector('[data-id="statFollowers"]').dataset.val = u.followers ?? 0;
+  }catch(e){ console.warn("profile load failed", e); }
 }
 
-/* ---------- repos ---------- */
+/* ---------- GitHub repos ---------- */
+const langColors = {
+  JavaScript:"#f1e05a", TypeScript:"#3178c6", Python:"#3572A5", HTML:"#e34c26", CSS:"#563d7c",
+  Java:"#b07219", "C++":"#f34b7d", C:"#555555", Shell:"#89e051", Go:"#00ADD8", Rust:"#dea584",
+  PHP:"#4F5D95", Ruby:"#701516", Vue:"#41b883", Dart:"#00B4AB", Kotlin:"#A97BFF", Swift:"#F05138"
+};
+const escapeHtml = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
 async function loadRepos(){
-  const grid = document.getElementById("projectsGrid");
+  const grid = $("projectsGrid");
   try{
     const res = await fetch(`https://api.github.com/users/${CONFIG.github}/repos?per_page=100&sort=updated`);
     if(!res.ok) throw 0;
-    let repos = await res.json();
+    let repos = (await res.json()).filter(r => !r.fork);
 
-    repos = repos.filter(r => !r.fork);
-    document.getElementById("statStars").textContent =
+    document.querySelector('[data-id="statStars"]').dataset.val =
       repos.reduce((s, r) => s + r.stargazers_count, 0);
 
-    repos.sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.updated_at) - new Date(a.updated_at));
+    repos.sort((a,b) => b.stargazers_count - a.stargazers_count || new Date(b.updated_at) - new Date(a.updated_at));
     repos = repos.slice(0, 6);
 
-    if(!repos.length){
-      grid.innerHTML = "<p style='color:var(--muted)'>No public repositories yet.</p>";
-      return;
-    }
+    if(!repos.length){ grid.innerHTML = "<p style='color:var(--muted)'>No public repositories yet.</p>"; return; }
 
-    grid.innerHTML = repos.map(r => `
-      <a class="repo reveal" href="${r.html_url}" target="_blank" rel="noopener">
-        <h3>${r.name}</h3>
+    grid.innerHTML = repos.map((r, i) => `
+      <a class="repo reveal" style="--d:${i*90}ms" href="${r.html_url}" target="_blank" rel="noopener">
+        <h3>${escapeHtml(r.name)}</h3>
         <p>${r.description ? escapeHtml(r.description) : "No description provided."}</p>
         <div class="repo-meta">
           ${r.language ? `<span class="lang"><i style="background:${langColors[r.language] || "#8b8b9e"}"></i>${r.language}</span>` : ""}
@@ -557,134 +614,81 @@ async function loadRepos(){
         </div>
       </a>`).join("");
 
+    bindTilt();
     observeReveals();
   }catch(e){
-    console.warn("Repos load failed", e);
-    grid.innerHTML = `
-      <p style="color:var(--muted)">
-        Couldn't load repos right now.
-        <a href="https://github.com/${CONFIG.github}?tab=repositories"
-           style="color:var(--accent2)" target="_blank" rel="noopener">View on GitHub →</a>
-      </p>`;
+    console.warn("repos load failed", e);
+    grid.innerHTML = `<p style="color:var(--muted)">Couldn't load repos right now.
+      <a href="https://github.com/${CONFIG.github}?tab=repositories" style="color:var(--accent2)" target="_blank" rel="noopener">View on GitHub →</a></p>`;
   }
 }
 
-/* ============================================================
-   📊  CONTRIBUTION HEATMAP
-   ============================================================ */
-const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
+/* ---------- contribution heatmap ---------- */
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const parseDate = s => new Date(s + "T00:00:00");
-const prettyDate = s => parseDate(s).toLocaleDateString(undefined, {
-  weekday:"short", month:"short", day:"numeric", year:"numeric"
-});
+const prettyDate = s => parseDate(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"});
 
 async function loadContributions(){
-  const grid    = document.getElementById("contribGrid");
-  const months  = document.getElementById("contribMonths");
-  const totalEl = document.getElementById("contribTotal");
-  const scroll  = document.getElementById("contribScroll");
-
   try{
-    const res = await fetch(
-      `https://github-contributions-api.jogruber.de/v4/${CONFIG.github}?y=last`
-    );
-    if(!res.ok) throw new Error("HTTP " + res.status);
-
+    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${CONFIG.github}?y=last`);
+    if(!res.ok) throw new Error(res.status);
     const data = await res.json();
     const days = data.contributions || [];
-    if(!days.length) throw new Error("No data");
+    if(!days.length) throw new Error("no data");
 
-    totalEl.textContent = (data.total && data.total.lastYear != null)
-      ? data.total.lastYear.toLocaleString()
-      : days.reduce((s, d) => s + d.count, 0).toLocaleString();
+    const total = data.total?.lastYear ?? days.reduce((s,d)=>s+d.count,0);
+    $("contribTotal").dataset.val = total;
+    animateCount($("contribTotal"), total);
 
-    renderHeatmap(days, grid, months);
-
-    /* show the most recent weeks first (like GitHub) on narrow screens */
-    requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
-
+    renderHeatmap(days);
+    requestAnimationFrame(() => { $("contribScroll").scrollLeft = $("contribScroll").scrollWidth; });
   }catch(err){
-    console.warn("Contribution graph failed:", err);
-    totalEl.textContent = "—";
-    document.getElementById("contribMain").innerHTML =
-      `<a class="contrib-fallback" href="https://github.com/${CONFIG.github}"
-          target="_blank" rel="noopener">
-         Contribution data unavailable — view activity on GitHub →
-       </a>`;
-    document.getElementById("contribFoot").style.display = "none";
+    console.warn("contrib failed", err);
+    $("contribTotal").textContent = "—";
+    $("contribMain").innerHTML = `<a class="contrib-fallback" href="https://github.com/${CONFIG.github}" target="_blank" rel="noopener">
+      Contribution data unavailable — view activity on GitHub →</a>`;
+    $("contribFoot").style.display = "none";
   }
 }
 
-function renderHeatmap(days, grid, months){
-  /* pad so the first day sits on the correct weekday row (Sun = 0) */
+function renderHeatmap(days){
   const firstDow = parseDate(days[0].date).getDay();
   const cells = new Array(firstDow).fill(null).concat(days);
-  while(cells.length % 7 !== 0) cells.push(null);
-
+  while(cells.length % 7) cells.push(null);
   const cols = cells.length / 7;
 
-  /* ---- level fallback (in case API omits `level`) ---- */
   const maxCount = Math.max(1, ...days.map(d => d.count));
-  const levelOf = d => {
-    if(Number.isInteger(d.level)) return d.level;
-    if(d.count === 0) return 0;
-    if(d.count <= maxCount * 0.25) return 1;
-    if(d.count <= maxCount * 0.50) return 2;
-    if(d.count <= maxCount * 0.75) return 3;
-    return 4;
-  };
+  const levelOf = d => Number.isInteger(d.level) ? d.level
+    : d.count === 0 ? 0 : d.count <= maxCount*.25 ? 1 : d.count <= maxCount*.5 ? 2 : d.count <= maxCount*.75 ? 3 : 4;
 
-  /* ---- month labels ---- */
-  let lastMonth = -1, lastLabelCol = -99;
-  const labels = [];
-
+  let lastMonth = -1, lastLabelCol = -99; const labels = [];
   cells.forEach((d, i) => {
     if(!d) return;
-    const col = Math.floor(i / 7);
-    const m   = parseDate(d.date).getMonth();
+    const col = Math.floor(i/7), m = parseDate(d.date).getMonth();
     if(m !== lastMonth){
       lastMonth = m;
-      if(col - lastLabelCol >= 3){
-        labels.push({ col, text: MONTH_NAMES[m] });
-        lastLabelCol = col;
-      }
+      if(col - lastLabelCol >= 3){ labels.push({col, text: MONTHS[m]}); lastLabelCol = col; }
     }
   });
 
+  const months = $("contribMonths");
   months.style.gridTemplateColumns = `repeat(${cols}, 12px)`;
   months.style.gap = "3px";
-  months.innerHTML = labels
-    .map(l => `<span style="grid-column:${l.col + 1} / span 3">${l.text}</span>`)
-    .join("");
+  months.innerHTML = labels.map(l => `<span style="grid-column:${l.col+1} / span 3">${l.text}</span>`).join("");
 
-  /* ---- the heatmap cells ---- */
-  grid.innerHTML = cells.map(d => {
+  $("contribGrid").innerHTML = cells.map((d, i) => {
     if(!d) return `<div class="contrib-cell empty"></div>`;
-    const lvl = levelOf(d);
-    const label = `${d.count} contribution${d.count === 1 ? "" : "s"} on ${prettyDate(d.date)}`;
-    return `<div class="contrib-cell lvl-${lvl}" title="${label}" aria-label="${label}"></div>`;
+    const lbl = `${d.count} contribution${d.count===1?"":"s"} on ${prettyDate(d.date)}`;
+    const delay = Math.min(i * 3, 1500); // wave animation
+    return `<div class="contrib-cell lvl-${levelOf(d)}" style="--d:${reduceMotion?0:delay}ms" title="${lbl}" aria-label="${lbl}"></div>`;
   }).join("");
 }
 
-/* ---------- helpers ---------- */
-function escapeHtml(s){
-  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-/* ---------- scroll reveal ---------- */
-const io = new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
-  });
-}, { threshold: .12 });
-
-function observeReveals(){
-  document.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el));
-}
-
-observeReveals();
-loadProfile();
+/* ---------- init ---------- */
+document.querySelectorAll(".sec-head").forEach(h => io.observe(h));
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+document.querySelectorAll(".sec-head").forEach(h => h.classList.add("reveal"));
+loadProfile().then(() => {}); // counters start when cards scroll into view
 loadRepos();
 loadContributions();
 </script>
