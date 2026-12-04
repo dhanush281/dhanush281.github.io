@@ -329,8 +329,7 @@ footer a:hover{color:var(--text)}
     <span class="pill"><span class="dot"></span> Available for work</span>
     <h1>Hi, I'm <span class="grad" id="heroName">Dhanush</span></h1>
     <div class="typed"><span id="typed"></span><i class="caret"></i></div>
-    <p class="tag" id="heroBio">Developer &amp; builder — I turn ideas into clean, fast software.
-      Check out my projects, ping me on Telegram, or buy me a coffee ☕</p>
+    <p class="tag">I maintain Lunaris AOSP for the POCO F5 (marble). We built the first version of Smart Performance Profiles for our marble builds so you can choose how each app balances speed and battery life.</p>
     <div class="cta">
       <a class="btn btn-ghost" href="https://github.com/dhanush281" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24"><path d="M12 .5C5.7.5.5 5.7.5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.7 4.7 18.7 5 18.7 5c.6 1.6.2 2.8.1 3.1a4.4 4.4 0 0 1 1.2 3.1c0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>
@@ -431,7 +430,7 @@ const CONFIG = {
   github:   "dhanush281",
   telegram: "dhanush281",          // @ lekunda
   bmc:      "dhanush281",
-  roles:    ["Full-Stack Developer", "Python Enthusiast", "Open-Source Builder", "Problem Solver"]
+  roles:    ["Lunaris AOSP Maintainer", "POCO F5 (marble)"]
 };
 
 const $ = id => document.getElementById(id);
@@ -574,7 +573,6 @@ async function loadProfile(){
     if(!res.ok) throw 0;
     const u = await res.json();
     if(u.name) $("heroName").textContent = u.name.split(" ")[0];
-    if(u.bio)  $("heroBio").textContent = u.bio;
     document.querySelector('[data-id="statRepos"]').dataset.val     = u.public_repos ?? 0;
     document.querySelector('[data-id="statFollowers"]').dataset.val = u.followers ?? 0;
   }catch(e){ console.warn("profile load failed", e); }
